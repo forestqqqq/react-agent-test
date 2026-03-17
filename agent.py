@@ -198,36 +198,24 @@ class ReActAgent:
             start = content.find("<action>") + len("<action>")
             end = content.find("</action>")
             action_str = content[start:end].strip()
-            print(f"[DEBUG] action_str 长度: {len(action_str)}")
-            print(f"[DEBUG] action_str 后200字符: {action_str[-200:]}")
-            print(f"[DEBUG] action_str 是否以 ') ' 结尾: {action_str.endswith(')')}")
 
             # 解析 tool_name(arg1, arg2, ...)
             if "(" in action_str and action_str.endswith(")"):
-                # 使用 rpartition 从最后一个括号分割，避免内容中的括号干扰
-                tool_name, _, args_str = action_str.rpartition("(")
-                tool_name = tool_name.strip()
-                args_str = args_str[:-1].strip()  # 去掉最后的 ')'
+                # 找到第一个 '(' 作为工具名和参数的分界点
+                first_paren = action_str.find("(")
+                tool_name = action_str[:first_paren].strip()
+                # 从第一个 '(' 后到最后一个 ')' 之间是参数
+                args_str = action_str[first_paren + 1:-1].strip()
 
                 # 针对 write_file 特殊处理：只需要 2 个参数
                 # 第一个参数是文件名（在第一个逗号之前）
                 # 第二个参数是内容（第一个逗号之后的所有内容）
                 if tool_name == "write_file":
-                    print(f"[DEBUG] args_str 长度: {len(args_str)}")
-                    print(f"[DEBUG] args_str 前200字符: {args_str[:200]}")
-                    print(f"[DEBUG] args_str 后200字符: {args_str[-200:]}")
-                    print(f"[DEBUG] args_str 最后一个字符: {repr(args_str[-1])}")
                     # 找到第一个不在引号内的逗号
                     first_comma = self._find_first_comma_outside_quotes(args_str)
-                    print(f"[DEBUG] first_comma 位置: {first_comma}")
                     if first_comma != -1:
                         filename = args_str[:first_comma].strip().strip('"\'')
                         content_str = args_str[first_comma + 1:].strip()
-                        print(f"[DEBUG] content_str 长度: {len(content_str)}, 前100字符: {content_str[:100]}")
-                        print(f"[DEBUG] content_str 后100字符: {content_str[-100:]}")
-                        print(f"[DEBUG] content_str 最后一个字符: {repr(content_str[-1])}")
-                        print(f"[DEBUG] 以 '''\"\"\"' 开头: {content_str.startswith('\"\"\"')}")
-                        print(f"[DEBUG] 以 '''\"\"\"' 结尾: {content_str.endswith('\"\"\"')}")
 
                         # 智能解析内容：检查开头引号类型并找到匹配的结尾
                         if not content_str:
